@@ -11,7 +11,7 @@ AGridCalculatorActor::AGridCalculatorActor(const FObjectInitializer& ObjectIniti
 	RootComponent = Root = CreateDefaultSubobject<USceneComponent>("Root");
 }
 
-// TODO Not matching
+// TODO Not matching, functionally identical
 void AGridCalculatorActor::BeginPlay()
 {
 	int GridSize = GridHeight * GridWidth;
@@ -28,14 +28,14 @@ void AGridCalculatorActor::BeginPlay()
 	auto CalcPosition = [XAxis, YAxis, WorldLocation, this](int32 X, int32 Y)
 	{
 		const float Cell = GridCellSize;
-		return WorldLocation + X * Cell * XAxis + Y * Cell * YAxis;
+		return X * Cell * XAxis + Y * Cell * YAxis + WorldLocation;
 	};
 
-	auto CheckCell = [this, CalcPosition](int32 StartX, int32 StartY, int32 EndX, int32 EndY) -> uint8
+	auto CheckCell = [this, CalcPosition](int32 StartX, int32 StartY, int32 EndX, int32 EndY) -> bool
 	{
 		FHitResult Hit;
-		FVector Start = CalcPosition(StartX, StartY);
 		FVector End = CalcPosition(EndX, EndY);
+		FVector Start = CalcPosition(StartX, StartY);
 		return !GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility);
 	};
 
@@ -43,10 +43,10 @@ void AGridCalculatorActor::BeginPlay()
 	{
 		for (int32 Y = 0; Y < GridHeight; ++Y)
 		{
-			uint8 A = CheckCell(X,   Y,   X+1, Y  );
-			uint8 B = CheckCell(X+1, Y,   X+1, Y+1);
-			uint8 C = CheckCell(X+1, Y+1, X,   Y+1);
-			uint8 D = CheckCell(X,   Y+1, X,   Y  );
+			uint8 A = CheckCell(X, Y, X + 1, Y    );
+			uint8 B = CheckCell(X, Y, X,     Y + 1);
+			uint8 C = CheckCell(X, Y, X - 1, Y);
+			uint8 D = CheckCell(X, Y, X,     Y - 1);
 
 			PassabilityMap[X + Y * GridWidth] = A | (B << 8) | (C << 16) | (D << 24);
 		}

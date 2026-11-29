@@ -99,7 +99,7 @@ private:
 	UPROPERTY(Instanced, VisibleAnywhere)
 	TArray<class UTextRenderComponent*> TextRenderers;
 
-	TArray<int> PassabilityMap;
-	TArray<int> Distances;
+	TArray<uint32> PassabilityMap;
+	TArray<int32> Distances;
 };
 
