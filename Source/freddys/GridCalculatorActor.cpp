@@ -223,53 +223,40 @@ void AGridCalculatorActor::CalculateDistancesFromGridPosition(int GridX, int Gri
 	};
 
 	TArray<VisitNode> NodesToVisit;
-
-	NodesToVisit.Add({ GridX, GridY });
-
 	Distances[GridX + GridY * GridWidth] = 0;
+	NodesToVisit.Push({ GridX, GridY });
 
 	while (NodesToVisit.Num() > 0)
 	{
 		const VisitNode node = NodesToVisit[0];
 
-		int CurrentIndex = node.x + node.y * GridWidth;
-		int NextDistance = Distances[CurrentIndex] + 1;
-		int Passability = PassabilityMap[CurrentIndex];
+		int32 CurrentIndex = node.x + node.y * GridWidth;
+		int32 NextDistance = Distances[CurrentIndex] + 1;
+		uint32 Passability = PassabilityMap[CurrentIndex];
 
 		auto VisitNodePos = [&](int OffsetX, int OffsetY, int Mask)
 		{
 			int X = node.x + OffsetX;
 			int Y = node.y + OffsetY;
-			int Index = X + Y * this->GridWidth;
+			int Index = X + Y * GridWidth;
 
-			if ((Passability & Mask) != 0 &&
-				NextDistance < this->Distances[Index])
+			int32& Cell = Distances[Index];
+			if ((Passability & Mask) != 0 && NextDistance < Cell)
 			{
-				this->Distances[Index] = NextDistance;
+				Cell = NextDistance;
 
 				VisitNode NewNode;
 				NewNode.x = X;
 				NewNode.y = Y;
 
-				NodesToVisit.Add(NewNode);
+				NodesToVisit.Push(NewNode);
 			}
 		};
-
-		// +Y
-		if (node.y < GridHeight - 1)
-			VisitNodePos(0, 1, 0x0000FF00);
-
-		// +X
-		if (node.x < GridWidth - 1)
-			VisitNodePos(1, 0, 0x000000FF);
-
-		// -Y
-		if (node.y > 0)
-			VisitNodePos(0, -1, 0xFF000000);
-
-		// -X
-		if (node.x > 0)
-			VisitNodePos(-1, 0, 0x00FF0000);
+		
+		if (node.y < GridHeight - 1) VisitNodePos( 0,  1, 0x0000FF00); // +Y
+		if (node.x < GridWidth  - 1) VisitNodePos( 1,  0, 0x000000FF); // +X
+		if (node.y > 0)              VisitNodePos( 0, -1, 0xFF000000); // -Y
+		if (node.x > 0)              VisitNodePos(-1,  0, 0x00FF0000); // -X
 
 		NodesToVisit.RemoveAt(0);
 	}
