@@ -101,7 +101,7 @@ FVector AGridCalculatorActor::GetCellWorldPosition(int32 CellID) const
 	return GetCellWorldPositionByCellPos(CellX, CellY);
 }
 
-// TODO Not matching, functionally identical
+// Matching
 TArray<int32> AGridCalculatorActor::GetCellsBetweenDistances(int32 MinDistance, int32 MaxDistance) const 
 {
 	TArray<int32> CellsBetween = {};
@@ -110,7 +110,7 @@ TArray<int32> AGridCalculatorActor::GetCellsBetweenDistances(int32 MinDistance, 
 		int32 Cell = Distances[i];
 		if (Cell >= MinDistance && Cell <= MaxDistance)
 		{
-			CellsBetween.Add(Cell);
+			CellsBetween.Add(i);
 		}
 	}
 	return CellsBetween;
