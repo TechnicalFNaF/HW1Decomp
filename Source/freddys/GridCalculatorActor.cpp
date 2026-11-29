@@ -190,9 +190,9 @@ TArray<int32> AGridCalculatorActor::FindPathFromWorldPositions(const FVector& Wo
 TArray<int32> AGridCalculatorActor::FindPathFromCellIDs(int32 StartCellID, int32 EndCellID) const 
 {
 	TArray<int32> Out;
-	if (Out.IsValidIndex(StartCellID))
+	if (PassabilityMap.IsValidIndex(StartCellID))
 	{
-		Distances;
+		return Out;
 	}
 	return Out;
 }
